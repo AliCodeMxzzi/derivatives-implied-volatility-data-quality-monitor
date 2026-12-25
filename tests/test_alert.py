@@ -128,3 +128,10 @@ def test_no_secret_is_hardcoded() -> None:
     from pathlib import Path
     source = Path(alert.__file__).read_text()
     assert "hooks.slack.com" not in source
+
+
+def test_no_fitted_quotes_alerts_unless_a_failed_step_explains_it() -> None:
+    assert [a.name for a in alert.evaluate_alerts({"n_fitted_quotes": 0})] == ["no_fitted_quotes"]
+    assert alert.evaluate_alerts({"n_fitted_quotes": 5}) == []
+    failed = alert.evaluate_alerts({"n_fitted_quotes": 0, "failed_steps": ["ingest"]})
+    assert [a.name for a in failed] == ["pipeline_step_failed"]

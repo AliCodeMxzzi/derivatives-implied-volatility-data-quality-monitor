@@ -22,6 +22,10 @@ MAX_RETRIES: int = 3  # attempts per vendor call before giving up
 RETRY_BACKOFF_SECONDS: float = 2.0  # wait grows: 2s, 4s, ...
 REQUEST_PAUSE_SECONDS: float = 0.5  # polite pause between vendor calls
 
+# Schedule gate: Yahoo quotes are delayed about 15 minutes, so wait this long
+# after the 9:30 New York open before trusting a scheduled pull.
+MARKET_OPEN_BUFFER_MINUTES: int = 15
+
 # Cleaning thresholds (Stage 2). Flags only; nothing is deleted.
 WIDE_SPREAD_REL: float = 0.50  # (ask-bid)/mid above this -> wide_spread
 STALE_TRADE_DAYS: float = 4.0  # last trade older than this -> stale_trade

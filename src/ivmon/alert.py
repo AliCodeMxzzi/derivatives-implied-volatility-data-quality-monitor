@@ -39,7 +39,8 @@ def evaluate_alerts(metrics: dict, thresholds: dict | None = None) -> list[Alert
     """Turn a metrics dict into alerts. Missing metrics (None) are not checked.
 
     Expected metric keys: ingest_rows (ticker -> rows), zero_bid_rate,
-    calibration_failure_rate, anomaly_rate, failed_steps (list of names).
+    calibration_failure_rate, n_fitted_quotes, anomaly_rate, failed_steps
+    (list of names).
     """
     t = default_thresholds() if thresholds is None else thresholds
     alerts: list[Alert] = []
@@ -71,6 +72,12 @@ def evaluate_alerts(metrics: dict, thresholds: dict | None = None) -> list[Alert
             f"{cal:.0%} of expiries failed SVI calibration "
             f"(above {t['calibration_failure_rate']:.0%})",
             cal, t["calibration_failure_rate"]))
+
+    # A failed step already explains missing fits, so only alert without one.
+    if metrics.get("n_fitted_quotes") == 0 and not metrics.get("failed_steps"):
+        alerts.append(Alert(
+            "no_fitted_quotes", "critical",
+            "no volatility curve could be fitted: this snapshot has no usable data", 0))
 
     anomaly = metrics.get("anomaly_rate")
     if anomaly is not None and anomaly > t["anomaly_rate"]:

@@ -2,14 +2,18 @@ name: daily-iv-quality
 
 on:
   schedule:
-    # 19:30 UTC on weekdays = 2:30pm New York (EST) / 3:30pm (EDT): inside US
-    # market hours all year. Market holidays will still run; the zero-bid
-    # alert is what catches those off-hours pulls.
-    - cron: "30 19 * * 1-5"
+    # GitHub often starts scheduled runs hours late, so try many times a day.
+    # The gate step below lets one run through: the first to start while the
+    # US market is open. The rest stop there, as do weekend and holiday runs.
+    - cron: "17 4-20/2 * * 1-5"
   workflow_dispatch: {}
 
 permissions:
   contents: read
+
+# One run at a time, so a late run always sees the snapshot saved before it.
+concurrency:
+  group: daily-iv-quality
 
 jobs:
   run:
@@ -40,20 +44,27 @@ jobs:
           key: ivmon-db-${{ github.run_id }}
           restore-keys: ivmon-db-
 
+      - name: Check market hours
+        id: gate
+        if: github.event_name == 'schedule'
+        run: python -m ivmon.market_hours >> "$GITHUB_OUTPUT"
+
       - name: Run pipeline
+        if: github.event_name != 'schedule' || steps.gate.outputs.run == 'true'
+        id: pipeline
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: python -m ivmon.pipeline --send-alerts
 
       - name: Save database
-        if: always()
+        if: always() && steps.pipeline.outcome != 'skipped'
         uses: actions/cache/save@v4
         with:
           path: data/ivmon.duckdb
           key: ivmon-db-${{ github.run_id }}
 
       - name: Upload report
-        if: always()
+        if: always() && steps.pipeline.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: iv-quality-report

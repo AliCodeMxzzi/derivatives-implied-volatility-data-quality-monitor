@@ -82,7 +82,7 @@ Each report also plots market implied volatility against the fitted SVI curve. T
 | Median SVI fit error | 0.8 to 1.69 vol points per underlying |
 | Rule-based findings | 191 on real data (butterfly 11, calendar 9, parity 24, residual outliers 141, stability 6) |
 | ML flags | 107 of 2,132 quotes (flag rate is set by the 5% contamination setting, not discovered) |
-| Tests | 319 passing |
+| Tests | 346 passing |
 
 **Detection on injected corruptions** (119 synthetic corruptions injected into a copy of the snapshot; known ground truth, isolated database):
 
@@ -113,12 +113,12 @@ quality: RMSE on 2,034 untouched quotes went from 0.988 to 1.030 vol points
 - **ML is near chance** on this data and is kept as a layer to evaluate, not as a trusted detector. Isolation Forest flags wide-spread, near-expiry quotes rather than mispricings.
 - **Alert thresholds** are initial round numbers, not calibrated on history.
 - **Risk-free rate and dividends** are config assumptions, not market data.
-- **Scheduling is not yet reliable.** The GitHub Actions workflow runs every weekday. From November 10 to December 24, 2026 it ran 32 times: 22 runs succeeded and 10 failed in the pipeline step. GitHub also started most of them hours late, and only 3 began during US market hours, so most scheduled snapshots are after-hours data. None of them are used in the results above. Their history is stored in an evictable cache.
+- **Scheduling is best-effort.** GitHub starts scheduled runs hours late. From November 10 to December 24, 2026, only 3 of 32 runs began during US market hours, and 10 failed. All 10 failures match a bug, now fixed, that crashed the pipeline when the vendor returned no usable quotes. The workflow now tries several times each weekday and collects one snapshot, only while the market is open; a day can still be missed if every try starts too late. Scheduled snapshots are not used in the results above, and their history is stored in an evictable cache.
 
 ## Layout
 
 - `src/ivmon/` package code (one module per pipeline step)
-- `tests/` pytest suite (319 tests)
+- `tests/` pytest suite (346 tests)
 - `data/` DuckDB file and generated reports (gitignored)
 - `docs/methodology.md` SVI, arbitrage conditions, forward estimation
 - `docs/design-decisions.md` decision log

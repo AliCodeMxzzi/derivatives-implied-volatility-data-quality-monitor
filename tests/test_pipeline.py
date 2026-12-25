@@ -130,3 +130,17 @@ def test_main_exit_code_reflects_failure(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(pipeline, "YahooSource", DeadSource)
     monkeypatch.setattr(config, "TICKERS", ["SPY"])
     assert pipeline.main([]) == 1
+
+
+def test_snapshot_without_usable_quotes_does_not_crash(tmp_path) -> None:
+    """Off-hours the vendor can return only 0/0 quotes: nothing solves or fits."""
+
+    class ZeroQuotes(FakeSource):
+        def get_chain(self, ticker, expiry):
+            calls, puts = super().get_chain(ticker, expiry)
+            return calls.assign(bid=0.0, ask=0.0), puts.assign(bid=0.0, ask=0.0)
+
+    con = get_connection(":memory:")
+    result = pipeline.run_pipeline(con, ZeroQuotes(), ["SPY"], TS, report_dir=tmp_path)
+    assert result.ok, pipeline.summarize(result)
+    assert {"zero_bid_rate", "no_fitted_quotes"} <= {a.name for a in result.alerts}

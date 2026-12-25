@@ -33,15 +33,19 @@ The machine must be on at that time.
 
 ## Option 3: GitHub Actions (`.github/workflows/daily.yml`)
 
-Runs on a schedule, uploads the report as an artifact, and posts to Slack if the
+Tries every two hours on weekdays. `ivmon.market_hours` lets a scheduled run
+continue only if the US market is open (New York time, regular NYSE holidays and
+early closes) and today has no complete snapshot yet. A run that continues
+uploads the report as an artifact, and posts to Slack if the
 `SLACK_WEBHOOK_URL` repository secret exists. You can also start
-it by hand with "Run workflow".
+it by hand with "Run workflow", which skips the market-hours check.
 
 Limitation: runners are wiped after every run, so the workflow keeps the DuckDB
 file in the Actions cache. Caches can be evicted, so history is best-effort.
-GitHub scheduled runs can also start hours late: of the 32 runs from November 10
-to December 24, 2026, only 3 began during US market hours. Use option 1 or 2 when
-the time of the snapshot matters.
+GitHub scheduled runs can also start hours late: when the workflow was scheduled
+once a day, only 3 of 32 runs (November 10 to December 24, 2026) began during US
+market hours. Several tries a day make a market-hours snapshot likely, not
+certain. Use option 1 or 2 when the time of the snapshot matters.
 
 ## Cron vs Airflow, and why not Airflow here
 

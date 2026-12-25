@@ -239,7 +239,8 @@ def _solved_quotes(con: duckdb.DuckDBPyConnection, snapshot_ts: datetime) -> pd.
 def _mark_acted(quotes: pd.DataFrame, acted: set[tuple]) -> pd.Series:
     keys = zip(quotes["underlying"], pd.to_datetime(quotes["expiry"]),
                quotes["option_type"], quotes["strike"].astype(float))
-    return pd.Series([k in acted for k in keys], index=quotes.index)
+    # dtype matters: an empty non-boolean mask would select columns, not rows
+    return pd.Series([k in acted for k in keys], index=quotes.index, dtype=bool)
 
 
 def refit_curated(
@@ -291,7 +292,8 @@ def compare_fit(
 
     both_ok = set(map(tuple, pre[pre.fit_status == "ok"][["underlying", "expiry"]].to_numpy())) & \
         set(map(tuple, post[post.fit_status == "ok"][["underlying", "expiry"]].to_numpy()))
-    common = common[[(u, e) in both_ok for u, e in zip(common["underlying"], common["expiry"])]]
+    in_both = [(u, e) in both_ok for u, e in zip(common["underlying"], common["expiry"])]
+    common = common[np.array(in_both, dtype=bool)]
 
     e_pre = _iv_errors(pre, common).rename(columns={"err": "err_pre"})
     e_post = _iv_errors(post, common).rename(columns={"err": "err_post"})
