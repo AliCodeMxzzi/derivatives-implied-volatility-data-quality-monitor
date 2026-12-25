@@ -64,7 +64,13 @@ Each stage can also be run alone: `python -m ivmon.<ingest|clean|iv|svi|checks|m
 
 ## Sample report
 
-_Screenshot placeholder: add `docs/sample_report.png` from a file in `data/reports/`._
+The top of the report for the 2026-11-09 20:22:53 UTC snapshot, the same one used in the results below:
+
+![Report header with run status, alerts and per-underlying summary](docs/sample_report.png)
+
+Each report also plots market implied volatility against the fitted SVI curve. This is GLD, for three expiries:
+
+![GLD market implied volatility against the SVI fit](docs/sample_smiles_GLD.png)
 
 ## Results (real numbers from the code, snapshot 2026-11-09 20:22:53 UTC)
 
