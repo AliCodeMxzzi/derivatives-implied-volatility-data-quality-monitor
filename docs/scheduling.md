@@ -34,12 +34,14 @@ The machine must be on at that time.
 ## Option 3: GitHub Actions (`.github/workflows/daily.yml`)
 
 Runs on a schedule, uploads the report as an artifact, and posts to Slack if the
-`SLACK_WEBHOOK_URL` repository secret exists. The workflow has not been run from
-this machine, so treat the first run as a test (use "Run workflow" manually).
+`SLACK_WEBHOOK_URL` repository secret exists. You can also start
+it by hand with "Run workflow".
 
 Limitation: runners are wiped after every run, so the workflow keeps the DuckDB
 file in the Actions cache. Caches can be evicted, so history is best-effort.
-GitHub scheduled runs may also start several minutes late.
+GitHub scheduled runs can also start hours late: of the 32 runs from November 10
+to December 24, 2026, only 3 began during US market hours. Use option 1 or 2 when
+the time of the snapshot matters.
 
 ## Cron vs Airflow, and why not Airflow here
 

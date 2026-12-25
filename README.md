@@ -106,14 +106,14 @@ quality: RMSE on 2,034 untouched quotes went from 0.988 to 1.030 vol points
 
 ## Limitations and honest assumptions
 
-- **Snapshot-only data.** yfinance returns only the current chain, so history exists only from the days the pipeline has run. Parameter-stability and trend checks need more snapshots; only two market-hours snapshots exist so far.
+- **Snapshot-only data.** yfinance returns only the current chain, so history exists only from the days the pipeline has run. Parameter-stability and trend checks need more snapshots; the results above draw on only two market-hours snapshots.
 - **American vs European.** Listed single-name and ETF options are American. We use Black-76 (European) on OTM quotes only, where early-exercise value is small, but the error is not zero, especially for dividend payers and deep ITM parity.
 - **ETF commodity proxies.** GLD, USO and SLV are equity-listed ETFs, not futures options. They stand in for commodity vol and do not have a futures curve, roll or contango effects.
 - **Synthetic evaluation.** Injected corruptions are my own, so scores measure sensitivity to those corruption types, not to real vendor errors. Strike typos are only partly testable (quotes on an unsolved or ITM strike are never flagged).
 - **ML is near chance** on this data and is kept as a layer to evaluate, not as a trusted detector. Isolation Forest flags wide-spread, near-expiry quotes rather than mispricings.
 - **Alert thresholds** are initial round numbers, not calibrated on history.
 - **Risk-free rate and dividends** are config assumptions, not market data.
-- **Scheduling:** the GitHub Actions workflow has not been run; its history is stored in an evictable cache.
+- **Scheduling is not yet reliable.** The GitHub Actions workflow runs every weekday. From November 10 to December 24, 2026 it ran 32 times: 22 runs succeeded and 10 failed in the pipeline step. GitHub also started most of them hours late, and only 3 began during US market hours, so most scheduled snapshots are after-hours data. None of them are used in the results above. Their history is stored in an evictable cache.
 
 ## Layout
 
